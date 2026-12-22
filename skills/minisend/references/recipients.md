@@ -161,6 +161,15 @@ An unrecognised network is rejected with the valid list in the message:
 { "error": "recipient.mobile_network is not supported for UGX. One of: MTN, Airtel." }
 ```
 
+For UGX the phone number must also belong to the network you name. MTN numbers start 076, 077, 078 or 079; Airtel numbers start 070, 074 or 075. Both checks return `400` before any order exists:
+
+```json
+{ "error": "recipient.phone is a MTN number but recipient.mobile_network is Airtel." }
+{ "error": "recipient.phone is not an MTN or Airtel Uganda number. Only MTN and Airtel mobile money can be paid." }
+```
+
+Fix the first by sending the network the number is on. The second means the number (Lycamobile, UTL, or an unallocated prefix) cannot receive a payout at all: ask for an MTN or Airtel number.
+
 ## Account validation
 
 `POST /api/offramp/validate-account` resolves a recipient's registered name before you create an order. It takes `currency` and `recipient` (no amount) and returns:

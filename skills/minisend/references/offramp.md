@@ -44,7 +44,8 @@ Which path an order takes:
 | Payout | Path |
 | --- | --- |
 | NGN (any recipient) | Always automatic |
-| GHS, UGX | Always hash submission |
+| GHS | Always hash submission |
+| UGX (MTN or Airtel) | Automatic today. Still read the flag |
 | KES `PAYBILL`, KES `BANK_TRANSFER`, KES `MOBILE` on Airtel | Always hash submission |
 | KES `MOBILE` on Safaricom, KES `BUY_GOODS` (till) | **Either.** Decided when the order is created, and can differ between two otherwise identical orders |
 
