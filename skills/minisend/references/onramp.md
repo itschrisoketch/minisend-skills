@@ -483,7 +483,7 @@ Signed with HMAC-SHA256 over the raw request body using your webhook secret, in 
 
 **On-ramp collects KES or NGN.** KES via an M-Pesa payment prompt; NGN via a bank transfer to a virtual account. Nothing else, today.
 
-Do not carry the off-ramp currency list over. Off-ramp pays out KES, NGN, GHS, and UGX; on-ramp collects KES or NGN only. Anything else is rejected outright:
+Do not carry the off-ramp currency list over. Off-ramp pays out KES, NGN, GHS, UGX, and RWF; on-ramp collects KES or NGN only. Anything else is rejected outright:
 
 ```json
 { "error": "currency must be KES (M-Pesa) or NGN (bank transfer)." }
@@ -779,7 +779,7 @@ export function handleWebhook(rawBody: string, signature: string) {
 - **Assuming `onramp.released` follows `onramp.completed`.** No ordering is guaranteed on either rail, even though the gap tends to be shorter on NGN.
 - **Deduplicating webhooks on `order_id` alone.** One order legitimately produces two different events. Key on `order_id` plus `event`.
 - **Sealing an order in your own system on `expired` or `failed`.** A late confirmation can still complete it. Handle `onramp.completed` idempotently at any point.
-- **Assuming on-ramp supports the off-ramp currencies.** It's KES and NGN only, not GHS or UGX.
+- **Assuming on-ramp supports the off-ramp currencies.** It's KES and NGN only, not GHS, UGX, or RWF.
 - **Sending `network: "mpesa"` or `"safaricom"` on a KES order.** Only the exact string `Safaricom` is honoured (`Airtel` is refused); anything else is ignored without an error. Omit the field and let it auto-detect.
 - **Looking for `reference` in the response.** You send `reference`; you get back `external_reference`.
 - **Polling for `deposit_received` and treating a miss as failure.** There's no webhook for it, so absence just means you haven't polled recently enough, not that the transfer failed.

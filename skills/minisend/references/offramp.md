@@ -2,7 +2,7 @@
 
 ## What it does
 
-Off-ramp turns USDC into local currency in someone else's hands. You quote an amount, create an order naming a recipient, send USDC on Base, and Minisend delivers KES, NGN, GHS, or UGX to that recipient's phone, till, paybill, or bank account. The recipient is set per order, so each order can pay a different person — this is a payout API, not a settlement of your own balance to your own account. You send the USDC yourself, from your own wallet, using whatever tooling you already have.
+Off-ramp turns USDC into local currency in someone else's hands. You quote an amount, create an order naming a recipient, send USDC on Base, and Minisend delivers KES, NGN, GHS, UGX, or RWF to that recipient's phone, till, paybill, or bank account. The recipient is set per order, so each order can pay a different person — this is a payout API, not a settlement of your own balance to your own account. You send the USDC yourself, from your own wallet, using whatever tooling you already have.
 
 Base URL: `https://merchant.minisend.xyz`
 
@@ -44,7 +44,7 @@ Which path an order takes:
 | Payout | Path |
 | --- | --- |
 | NGN (any recipient) | Always automatic |
-| GHS | Always hash submission |
+| GHS, RWF (any recipient) | Always automatic |
 | UGX (MTN or Airtel) | Automatic today. Still read the flag |
 | KES `PAYBILL`, KES `BANK_TRANSFER`, KES `MOBILE` on Airtel | Always hash submission |
 | KES `MOBILE` on Safaricom, KES `BUY_GOODS` (till) | **Either.** Decided when the order is created, and can differ between two otherwise identical orders |
@@ -114,7 +114,7 @@ Request:
 | Field | Required | Notes |
 | --- | --- | --- |
 | `amount` | yes | Number, USDC. Must be positive and finite. Rounded to 2 decimal places. |
-| `currency` | yes | `KES`, `GHS`, `NGN`, or `UGX`. Upper-cased for you. |
+| `currency` | yes | `KES`, `GHS`, `NGN`, `UGX`, or `RWF`. Upper-cased for you. |
 | `recipient` | no | Include it and the recipient is validated too, returning `recipient_name`. Shape in `references/recipients.md`. **For KES, include it whenever you have it:** the recipient decides which deposit path the order takes, and the quote prices that path. Without one, a KES quote is priced as a Safaricom M-Pesa phone payout. |
 
 Response `200`:
@@ -207,7 +207,7 @@ The response carries `Cache-Control: private, max-age=3600`. The list is near-st
 
 | Status | Body | Meaning |
 | --- | --- | --- |
-| `400` | `{ "error": "No institution list for KES. Only NGN identifies a recipient by institution code; other currencies use recipient.method with a phone number." }` | A currency that does not use institution codes. **This is not a gap to work around** — KES, GHS, and UGX recipients are identified by `method` plus a phone number, and no list exists for them. |
+| `400` | `{ "error": "No institution list for KES. Only NGN identifies a recipient by institution code; other currencies use recipient.method with a phone number." }` | A currency that does not use institution codes. **This is not a gap to work around** — KES, GHS, UGX, and RWF recipients are identified by `method` plus a phone number, and no list exists for them. |
 | `502` | `{ "error": "Could not load the institution list. Try again shortly." }` | Upstream lookup failed. Retry. |
 | `503` | `{ "error": "Off-ramp API is not available." }` | Off-ramp is switched off for the deployment. |
 | `401` / `403` | See `references/authentication.md`. | Key missing, invalid, or without the `offramp` scope. |
@@ -238,7 +238,7 @@ Request:
 | Field | Required | Notes |
 | --- | --- | --- |
 | `amount` | yes | Number, USDC. |
-| `currency` | yes | `KES`, `GHS`, `NGN`, `UGX`. |
+| `currency` | yes | `KES`, `GHS`, `NGN`, `UGX`, `RWF`. |
 | `refund_address` | yes | Your own address, `0x` + 40 hex characters. Where funds return if the payout can't complete. |
 | `reference` | no | Your own identifier. **Note the asymmetry: you send `reference`, and it comes back as `external_reference`** on the order and on the webhook. |
 | `recipient` | yes | See `references/recipients.md`. |
@@ -454,10 +454,11 @@ Signed with HMAC-SHA256 over the raw request body using your webhook secret, in 
 
 ## Limits
 
-**USDC per order:** 0.5 minimum, 50,000 maximum.
+**USDC per order:** 0.5 minimum (1 for GHS and RWF), 50,000 maximum.
 
 ```json
 { "error": "Amount below minimum of 0.5 USDC." }
+{ "error": "Amount below the RWF minimum of 1 USDC." }
 { "error": "Amount exceeds maximum of 50000 USDC." }
 ```
 
@@ -466,11 +467,20 @@ Signed with HMAC-SHA256 over the raw request body using your webhook secret, in 
 | Currency | Minimum | Maximum | Rejected pre-order if outside? |
 | --- | --- | --- | --- |
 | KES | 20 | 250,000 | yes |
-| GHS | 5 | 5,000 | yes |
+| GHS | 5 | 10,000 | yes |
 | UGX | 500 | 5,000,000 | yes |
+| RWF | 1,000 | 7,500,000 | yes |
 | NGN | 100 | 1,000,000 | no pre-order check runs — stay inside the band anyway |
 
-Because these bands are in local currency and the exchange rate moves, the USDC amount that satisfies them moves too. Don't precompute the USDC bounds — quote first. For KES, GHS, and UGX, a conversion outside the band is rejected with the `400` shown above before any order exists. NGN gets no such pre-order rejection, so an out-of-band NGN amount can reach order creation and fail later instead — check it yourself.
+Because these bands are in local currency and the exchange rate moves, the USDC amount that satisfies them moves too. Don't precompute the USDC bounds — quote first. For KES, GHS, UGX, and RWF, a conversion outside the band is rejected with the `400` shown above before any order exists. NGN gets no such pre-order rejection, so an out-of-band NGN amount can reach order creation and fail later instead — check it yourself.
+
+**Large GHS and RWF payouts can be unavailable at times, even inside the band.** The ceiling moves, so there is no fixed number to hardcode. Quote and order creation both answer `400` and create nothing:
+
+```json
+{ "error": "GHS payouts of 700 USDC are not available right now. Try a smaller amount, or retry later." }
+```
+
+Handle it separately from a bad request: the same payload can succeed later, and a smaller amount can succeed now.
 
 ## Fees
 

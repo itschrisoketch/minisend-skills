@@ -51,8 +51,10 @@ The largest category. Grouped by where it comes from.
 | --- | --- |
 | `{ "error": "Invalid amount. Must be a positive number (USDC)." }` | `amount` missing, not a JSON number, not finite, or zero/negative. **A numeric string fails this too.** |
 | `{ "error": "Amount below minimum of 0.5 USDC." }` | Under the per-order USDC minimum. |
+| `{ "error": "Amount below the <CURRENCY> minimum of 1 USDC." }` | GHS and RWF only: under their higher 1 USDC minimum. |
+| `<CURRENCY> payouts of <n> USDC are not available right now. Try a smaller amount, or retry later.` | GHS and RWF only: a payout this size can't be filled at the moment. The ceiling moves. Returned as a `400` before anything is created. |
 | `{ "error": "Amount exceeds maximum of 50000 USDC." }` | Over the per-order USDC maximum. |
-| `{ "error": "Invalid currency. Supported: KES, GHS, NGN, UGX." }` | `currency` missing or unsupported. Compared after upper-casing, so `kes` passes. |
+| `{ "error": "Invalid currency. Supported: KES, GHS, NGN, UGX, RWF." }` | `currency` missing or unsupported. Compared after upper-casing, so `kes` passes. |
 | `{ "error": "refund_address is required and must be a valid 0x EVM address." }` | Missing or malformed `refund_address`. Required on **every** off-ramp order. |
 | `Amount converts to <n> <CURRENCY>, outside the supported range of <min>–<max> <CURRENCY> per transaction (≈ <min>–<max> USDC at the current rate).` | The converted local amount falls outside the currency's band. Comes from pricing, not parsing, and is returned before anything is created. |
 | `{ "error": "transaction_hash must be a 0x-prefixed 32-byte hex hash." }` | On `POST /api/offramp/orders/{order_id}/deposit`: the hash is not `0x` plus exactly 64 hex characters. |

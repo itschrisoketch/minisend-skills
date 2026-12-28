@@ -34,11 +34,11 @@ For checkout, USDC on Base always works, and always settles. An account can also
 
 ## Which countries and payout methods are supported?
 
-Off-ramp pays out KES (mobile money, till, paybill, or bank transfer — Kenya), GHS (mobile money — Ghana), UGX (mobile money — Uganda), and NGN (bank transfer only — Nigeria). On-ramp collects KES, via M-Pesa in Kenya, or NGN, via a bank transfer to a virtual account — nothing else, on either product. See `references/recipients.md` for the full off-ramp method matrix and `references/onramp.md` for on-ramp's two rails.
+Off-ramp pays out KES (mobile money, till, paybill, or bank transfer — Kenya), GHS (mobile money — Ghana), UGX (mobile money — Uganda), RWF (mobile money — Rwanda), and NGN (bank transfer only — Nigeria). On-ramp collects KES, via M-Pesa in Kenya, or NGN, via a bank transfer to a virtual account — nothing else, on either product. See `references/recipients.md` for the full off-ramp method matrix and `references/onramp.md` for on-ramp's two rails.
 
 ## What are the limits per currency and per transaction?
 
-Off-ramp has a 0.5–50,000 USDC per-order band plus a local-currency band per currency (KES, GHS, UGX are rejected pre-order if outside it; NGN isn't pre-checked). On-ramp's KES floor is 100 KES *net* — not the gross the customer is charged — up to 250,000 KES; its NGN floor is 1 USDC out, up to NGN 1,000,000 per order. Checkout's payment-link path caps at $10,000 USDC; the authenticated create path has a higher ceiling that the error response reports directly rather than a fixed number to hardcode. Quote first rather than precomputing bounds, since the bands are in local currency and move with the rate. See `references/offramp.md` (Limits), `references/onramp.md` (Limits), and `references/checkout.md` (`POST /api/merchant/checkout`).
+Off-ramp has a 0.5–50,000 USDC per-order band plus a local-currency band per currency (KES, GHS, UGX, RWF are rejected pre-order if outside it; NGN isn't pre-checked). GHS and RWF start at 1 USDC. On-ramp's KES floor is 100 KES *net* — not the gross the customer is charged — up to 250,000 KES; its NGN floor is 1 USDC out, up to NGN 1,000,000 per order. Checkout's payment-link path caps at $10,000 USDC; the authenticated create path has a higher ceiling that the error response reports directly rather than a fixed number to hardcode. Quote first rather than precomputing bounds, since the bands are in local currency and move with the rate. See `references/offramp.md` (Limits), `references/onramp.md` (Limits), and `references/checkout.md` (`POST /api/merchant/checkout`).
 
 ## How long does settlement take, and what determines it?
 

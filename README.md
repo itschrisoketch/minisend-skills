@@ -1,7 +1,7 @@
 # Minisend skill
 
 Teaches your coding agent to integrate [Minisend](https://minisend.xyz) — accept stablecoin
-payments and pay out local currency across Kenya, Nigeria, Ghana, and Uganda.
+payments and pay out local currency across Kenya, Nigeria, Ghana, Uganda, and Rwanda.
 
 Works offline. Once installed, the agent has the endpoints, payloads, error shapes, and webhook
 rules on hand and does not need to fetch anything.
@@ -24,7 +24,7 @@ already exists.
 
 | Product | What it does |
 | --- | --- |
-| **Off-ramp** | Send USDC, Minisend pays out KES, NGN, GHS, or UGX to a phone, till, paybill, or bank account |
+| **Off-ramp** | Send USDC, Minisend pays out KES, NGN, GHS, UGX, or RWF to a phone, till, paybill, or bank account |
 | **On-ramp** | Collect KES by M-Pesa prompt or NGN by bank transfer, receive USDC at your own wallet address |
 | **Wallets** | Create and look up wallets programmatically |
 | **Checkout** | Take a payment and settle it to a local bank or mobile money account |
